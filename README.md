@@ -100,17 +100,40 @@ document.querySelector("#playerPoster").outerHTML =
 
 ## 수강신청 폼
 
-신청 폼은 **FormSubmit**(`https://formsubmit.co/ajax/cmj6517@gmail.com`)을 통해 담당자 메일로 전달됩니다.
-비밀키나 유료 API 없이 동작하며, 첫 제출 후 `cmj6517@gmail.com` 받은편지함에 오는 **Activate Form** 메일의
-링크를 한 번 열어 활성화하면 이후 신청서가 메일로 도착합니다.
+신청 폼은 **FormSubmit**(`https://formsubmit.co/ajax/de1b501db0481da12c1d4bd152efac27`)을 통해 담당자 메일로 전달됩니다.
+`cmj6517@gmail.com` 같은 주소 대신 FormSubmit가 발급한 **고유 토큰 주소**를 쓰므로, 페이지 소스에 메일 주소가 노출되지 않습니다.
+비밀키나 유료 API 없이 동작하며, 토큰 폼은 활성화가 끝나 있어 제출한 신청서가 바로 메일로 도착합니다.
 
-- 전송 위치: `assets/app.js`의 `sendApplication()` (엔드포인트 상수 `APPLY_ENDPOINT`)
+- 전송 위치: `assets/app.js`의 `sendApplication()` (엔드포인트 상수 `APPLY_ENDPOINT`, 토큰 상수 `APPLY_TOKEN`)
 - 전송 항목: 접수번호, 신청 과목, 수강료, 수강기간, 신청자 이름, 연락처, 이메일, 희망 시작일, 관심 지역·병원, 문의 내용, 접수 시각
+- 신청자 이메일은 `_replyto`와 `email` 필드로 함께 보내, 담당자 메일에서 바로 답장하면 신청자에게 갑니다.
 - 전송 중에는 버튼이 비활성화되고 "전송 중…"으로 바뀝니다.
 - 전송 실패 시 안내와 함께 `mailto:cmj6517@gmail.com` 링크(신청 내용 자동 채움)가 표시됩니다.
 
-받는 주소를 바꾸려면 `assets/app.js`의 `APPLY_EMAIL`과 `index.html`의 `mailto:` 안내 문구를 함께 바꾸고,
-새 주소로 한 번 제출해 활성화 메일을 확인하세요.
+### 신청자 자동 회신(`_autoresponse`)의 제약 — 중요
+
+`assets/app.js`의 `APPLY_AUTORESPONSE` 문구와 전송 데이터의 `_autoresponse` 필드는 신청자 이메일로 보내는
+접수 안내 자동 회신입니다. 다만 FormSubmit 정책상 자동 회신은 아래 **세 가지를 모두 만족할 때만** 발송됩니다.
+
+1. 폼에 `name="email"` 입력란으로 신청자 이메일이 담겨 있을 것 (충족)
+2. reCAPTCHA 사용 (`_captcha` 를 `false` 로 끄지 않을 것)
+3. **AJAX가 아닌 일반 HTML form POST** 로 제출할 것
+
+현재 폼은 화면 전환 없이 접수 확인 화면을 보여 주기 위해 AJAX(`/ajax/` 엔드포인트)로 전송하며, `_captcha` 도 꺼져 있어
+**자동 회신 메일은 실제로 발송되지 않습니다**(2026-12-11 라이브 테스트로 확인).
+같은 토큰으로 일반 form POST + reCAPTCHA를 켜면 자동 회신이 실제로 도착하는 것도 테스트로 확인했습니다
+(보낸사람 `autoresponse@formsubmit.co`, 제목 "We have received your submission on …", 본문에 `_autoresponse` 문구 + 접수 내용 요약).
+
+일반 form POST로 바꿀 경우의 대가:
+
+- FormSubmit가 "Almost There — 로봇이 아닙니다" reCAPTCHA 확인 화면을 먼저 보여 줍니다. 이 확인을 하지 않으면
+  **신청서 자체가 담당자에게도 전달되지 않습니다**(FormSubmit 안내 기준, reCAPTCHA를 켠 모든 폼에 적용).
+- 접수 확인 화면을 유지하려면 `_next` 로 사이트에 되돌아온 뒤 sessionStorage 등에 저장한 접수 내용을 다시 그려야 합니다.
+
+즉 자동 회신을 얻는 대신 신청 단계에 로봇 확인 한 단계가 생깁니다. 신청 전환을 우선한다면 지금처럼 AJAX 전송을 유지하고,
+신청자에게는 접수 확인 화면의 "메딕글로벌아카데미 AI 상담사가 전화로 안내드릴 예정" 안내로 알리는 편이 안전합니다.
+
+받는 주소를 바꾸려면 FormSubmit에서 새 주소로 폼을 등록해 받은 토큰을 `APPLY_TOKEN` 에 넣고, `APPLY_EMAIL`(실패 시 `mailto:` 링크)도 함께 바꿉니다.
 
 > **스팸함 주의** — FormSubmit이 보내는 신청 메일이 Gmail 스팸으로 분류되는 경우가 있습니다(2026-12-11 테스트에서 3건 모두 스팸).
 > 스팸함에서 해당 메일을 **스팸 아님**으로 처리하고, Gmail 설정 → 필터에서 보낸사람 `submissions@formsubmit.co`를

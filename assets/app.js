@@ -546,9 +546,23 @@
   var submitLabel = submitBtn ? submitBtn.textContent : "신청서 제출";
   var sending = false;
 
-  /* 신청서는 FormSubmit(무료·비밀키 불필요)을 거쳐 담당자 메일로 전달됩니다. */
+  /* 신청서는 FormSubmit(무료·비밀키 불필요)을 거쳐 담당자 메일로 전달됩니다.
+     - 엔드포인트는 주소를 그대로 노출하지 않는 FormSubmit 고유 토큰 주소를 씁니다.
+     - _autoresponse 는 신청자 이메일로 보내는 접수 안내 자동 회신 문구입니다.
+       FormSubmit 정책상 자동 회신은 '일반 form POST + reCAPTCHA 사용' 에서만 발송되고
+       AJAX 전송에서는 발송되지 않습니다(README '수강신청 폼' 참고). */
   var APPLY_EMAIL = "cmj6517@gmail.com";
-  var APPLY_ENDPOINT = "https://formsubmit.co/ajax/" + APPLY_EMAIL;
+  var APPLY_TOKEN = "de1b501db0481da12c1d4bd152efac27";
+  var APPLY_ENDPOINT = "https://formsubmit.co/ajax/" + APPLY_TOKEN;
+  var APPLY_AUTORESPONSE = [
+    "안녕하세요, 메딕글로벌아카데미입니다.",
+    "",
+    "수강신청이 정상 접수되었습니다. 기재해 주신 연락처로 AI 상담사가 전화드려 수강 과목·일정과 등록 안내를 도와드릴 예정입니다.",
+    "",
+    "전화 받기 어려운 시간대가 있으시면 이 메일에 회신으로 알려 주세요.",
+    "감사합니다.",
+    "메딕글로벌아카데미 드림"
+  ].join("\n");
 
   function showForm() {
     form.hidden = false;
@@ -645,6 +659,7 @@
       _template: "table",
       _captcha: "false",
       _replyto: data.email,
+      _autoresponse: APPLY_AUTORESPONSE,
       "접수번호": data.receipt,
       "신청 과목": data.subject + " (" + data.subjectEn + ")",
       "수강료": data.price,
