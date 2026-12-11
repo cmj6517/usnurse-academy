@@ -112,6 +112,10 @@ document.querySelector("#playerPoster").outerHTML =
 받는 주소를 바꾸려면 `assets/app.js`의 `APPLY_EMAIL`과 `index.html`의 `mailto:` 안내 문구를 함께 바꾸고,
 새 주소로 한 번 제출해 활성화 메일을 확인하세요.
 
+> **스팸함 주의** — FormSubmit이 보내는 신청 메일이 Gmail 스팸으로 분류되는 경우가 있습니다(2026-12-11 테스트에서 3건 모두 스팸).
+> 스팸함에서 해당 메일을 **스팸 아님**으로 처리하고, Gmail 설정 → 필터에서 보낸사람 `submissions@formsubmit.co`를
+> **스팸으로 분류하지 않음**으로 지정해 두세요.
+
 ## 배포
 
 Vercel 프로젝트가 `cmj6517/usnurse-academy` 저장소와 연결되어 있고, `main` 브랜치 푸시가 자동 배포로 이어집니다.
