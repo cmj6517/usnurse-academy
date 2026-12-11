@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormSubmit 자동회신 테스트 (임시)</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.6;color:#111}
+  fieldset{margin:24px 0;padding:16px;border:1px solid #ccc}
+  legend{font-size:16px}
+  label{display:block;margin:8px 0 4px}
+  input[type=text],input[type=email]{width:100%;padding:8px;box-sizing:border-box}
+  button{margin-top:12px;padding:10px 16px;font-size:15px}
+  pre{background:#f4f4f4;padding:12px;white-space:pre-wrap;word-break:break-all;font-size:13px}
+  code{background:#eee;padding:1px 4px}
+</style>
+</head>
+<body>
+<h1>FormSubmit 자동회신 테스트 (임시 페이지)</h1>
+<p>확인 후 삭제하는 임시 페이지입니다.</p>
+<pre id="log">(결과 없음)</pre>
+
+<fieldset>
+  <legend><strong>T1</strong> — AJAX(fetch, <code>/ajax/</code>) + <code>_autoresponse</code> + <code>_captcha:false</code> (현재 사이트 방식)</legend>
+  <form id="t1">
+    <label>이름</label><input type="text" name="name" value="테스트T1AJAX">
+    <label>이메일</label><input type="email" name="email" value="cmj6517@gmail.com">
+    <button type="submit">T1 제출</button>
+  </form>
+</fieldset>
+
+<fieldset>
+  <legend><strong>T2</strong> — 일반 form POST + <code>_autoresponse</code> + reCAPTCHA 기본(켜짐)</legend>
+  <form action="https://formsubmit.co/de1b501db0481da12c1d4bd152efac27" method="POST" target="_blank" accept-charset="UTF-8">
+    <input type="hidden" name="_subject" value="[TEST-T2] 일반 POST 자동회신 확인">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_next" value="https://usnurse-academy.vercel.app/_fs-test.html?t2=done">
+    <input type="hidden" name="_replyto" value="cmj6517@gmail.com">
+    <input type="hidden" name="_autoresponse" value="[TEST-T2] 안녕하세요, 메딕글로벌아카데미입니다. 수강신청이 정상 접수되었습니다. 곧 AI 상담사가 전화 안내드릴 예정입니다.">
+    <label>이름</label><input type="text" name="name" value="테스트T2POST">
+    <label>이메일</label><input type="email" name="email" value="cmj6517@gmail.com">
+    <button type="submit">T2 제출</button>
+  </form>
+</fieldset>
+
+<fieldset>
+  <legend><strong>T3</strong> — 일반 form POST + <code>_autoresponse</code> + <code>_captcha:false</code></legend>
+  <form action="https://formsubmit.co/de1b501db0481da12c1d4bd152efac27" method="POST" target="_blank" accept-charset="UTF-8">
+    <input type="hidden" name="_subject" value="[TEST-T3] 일반 POST·캡차끔 자동회신 확인">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://usnurse-academy.vercel.app/_fs-test.html?t3=done">
+    <input type="hidden" name="_replyto" value="cmj6517@gmail.com">
+    <input type="hidden" name="_autoresponse" value="[TEST-T3] 안녕하세요, 메딕글로벌아카데미입니다. 수강신청이 정상 접수되었습니다. 곧 AI 상담사가 전화 안내드릴 예정입니다.">
+    <label>이름</label><input type="text" name="name" value="테스트T3POST">
+    <label>이메일</label><input type="email" name="email" value="cmj6517@gmail.com">
+    <button type="submit">T3 제출</button>
+  </form>
+</fieldset>
+
+<script>
+document.getElementById("t1").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var log = document.getElementById("log");
+  log.textContent = "T1 요청 중…";
+  var fd = new FormData(e.target);
+  var data = {
+    _subject: "[TEST-T1] AJAX 자동회신 확인",
+    _template: "table",
+    _captcha: "false",
+    _replyto: "cmj6517@gmail.com",
+    _autoresponse: "[TEST-T1] 안녕하세요, 메딕글로벌아카데미입니다. 수강신청이 정상 접수되었습니다. 곧 AI 상담사가 전화 안내드릴 예정입니다.",
+    email: fd.get("email"),
+    name: fd.get("name"),
+    "접수번호": "TEST-T1"
+  };
+  fetch("https://formsubmit.co/ajax/de1b501db0481da12c1d4bd152efac27", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(data)
+  }).then(function (r) {
+    return r.text().then(function (t) { return r.status + " " + t; });
+  }).then(function (t) {
+    log.textContent = "T1 응답: " + t;
+  }).catch(function (err) {
+    log.textContent = "T1 실패: " + err;
+  });
+});
+</script>
+</body>
+</html>
