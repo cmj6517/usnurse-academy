@@ -465,7 +465,7 @@
 
   /* header shadow + active nav */
   var header = $("#siteHeader");
-  var sectionIds = ["home", "courses", "samples", "qa", "apply"];
+  var sectionIds = ["home", "about", "courses", "samples", "qa", "apply"];
   var navLinks = $$(".nav-link");
 
   function onScroll() {
