@@ -541,11 +541,21 @@
   var form = $("#applyForm");
   var done = $("#applyDone");
   var errorEl = $("#formError");
+  var sendErrorEl = $("#sendError");
+  var submitBtn = $("#applySubmit");
+  var submitLabel = submitBtn ? submitBtn.textContent : "신청서 제출";
+  var sending = false;
+
+  /* 신청서는 FormSubmit(무료·비밀키 불필요)을 거쳐 담당자 메일로 전달됩니다. */
+  var APPLY_EMAIL = "cmj6517@gmail.com";
+  var APPLY_ENDPOINT = "https://formsubmit.co/ajax/" + APPLY_EMAIL;
 
   function showForm() {
     form.hidden = false;
     done.hidden = true;
     errorEl.hidden = true;
+    sendErrorEl.hidden = true;
+    sendErrorEl.innerHTML = "";
   }
 
   $("#applyAgain").addEventListener("click", function () {
@@ -569,8 +579,112 @@
     input.setAttribute("aria-invalid", invalid ? "true" : "false");
   }
 
+  function setSending(on) {
+    if (!submitBtn) return;
+    submitBtn.disabled = on;
+    if (on) {
+      submitBtn.setAttribute("aria-busy", "true");
+      submitBtn.textContent = "전송 중…";
+    } else {
+      submitBtn.removeAttribute("aria-busy");
+      submitBtn.textContent = submitLabel;
+    }
+  }
+
+  function buildMailto(data) {
+    var subject = "[메딕글로벌아카데미] 수강신청 " + data.receipt + " · " + data.name;
+    var lines = [
+      "접수번호: " + data.receipt,
+      "신청 과목: " + data.subject + " (" + data.subjectEn + ")",
+      "수강료: " + data.price,
+      "수강기간: " + data.period,
+      "신청자 이름: " + data.name,
+      "연락처: " + data.phone,
+      "이메일: " + data.email,
+      "희망 시작일: " + (data.start || "상담 후 결정"),
+      "관심 지역·병원: " + (data.region || "미기재"),
+      "문의 내용: " + (data.memo || "없음")
+    ];
+    return "mailto:" + APPLY_EMAIL +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  function showDone(data) {
+    $("#doneSummary").innerHTML =
+      '<div class="accent"><dt>접수번호</dt><dd>' + data.receipt + "</dd></div>" +
+      "<div><dt>수강 과목</dt><dd>" + data.subject + "</dd></div>" +
+      "<div><dt>수강료</dt><dd>" + data.price + "</dd></div>" +
+      "<div><dt>수강기간</dt><dd>" + data.period + "</dd></div>" +
+      "<div><dt>시작 희망일</dt><dd>" + (data.start || "상담 후 결정") + "</dd></div>" +
+      "<div><dt>관심 지역·병원</dt><dd>" + (data.region ? escapeHtml(data.region) : "미기재") + "</dd></div>" +
+      "<div><dt>이름</dt><dd>" + escapeHtml(data.name) + "</dd></div>" +
+      "<div><dt>연락처</dt><dd>" + escapeHtml(data.phone) + "</dd></div>" +
+      "<div><dt>이메일</dt><dd>" + escapeHtml(data.email) + "</dd></div>";
+
+    form.hidden = true;
+    done.hidden = false;
+    done.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function showSendError(data) {
+    sendErrorEl.innerHTML = "신청서 전송에 실패했습니다. 잠시 후 다시 제출해 주세요. " +
+      "급하시면 <a href=\"" + buildMailto(data) + "\">메일 앱으로 신청서 보내기</a>를 이용해 주세요.";
+    sendErrorEl.hidden = false;
+    sendErrorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function sendApplication(data) {
+    if (sending) return;
+    sending = true;
+    sendErrorEl.hidden = true;
+    setSending(true);
+
+    var payload = {
+      _subject: "[메딕글로벌아카데미] 수강신청 " + data.receipt + " · " + data.name,
+      _template: "table",
+      _captcha: "false",
+      _replyto: data.email,
+      "접수번호": data.receipt,
+      "신청 과목": data.subject + " (" + data.subjectEn + ")",
+      "수강료": data.price,
+      "수강기간": data.period,
+      "신청자 이름": data.name,
+      "연락처": data.phone,
+      "이메일": data.email,
+      "희망 시작일": data.start || "상담 후 결정",
+      "관심 지역·병원": data.region || "미기재",
+      "문의 내용": data.memo || "없음",
+      "접수 시각": data.receivedAt
+    };
+
+    fetch(APPLY_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var body = {};
+        try { body = JSON.parse(text); } catch (err) { body = {}; }
+        return { ok: res.ok, body: body };
+      });
+    }).then(function (result) {
+      var flag = result.body && result.body.success;
+      var ok = result.ok && (flag === true || String(flag).toLowerCase() === "true");
+      if (!ok) throw new Error("send_failed");
+      sending = false;
+      setSending(false);
+      showDone(data);
+    }).catch(function () {
+      sending = false;
+      setSending(false);
+      showSendError(data);
+    });
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (sending) return;
     var name = $("#applyName");
     var phone = $("#applyPhone");
     var email = $("#applyEmail");
@@ -597,22 +711,25 @@
 
     errorEl.hidden = true;
     var s = SUBJECTS.filter(function (x) { return x.id === select.value; })[0];
-    var receipt = "MGA-" + new Date().getFullYear() + pad(new Date().getMonth() + 1) + pad(new Date().getDate()) +
+    var now = new Date();
+    var receipt = "MGA-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
       "-" + String(Math.floor(1000 + Math.random() * 9000));
 
-    $("#doneSummary").innerHTML =
-      '<div class="accent"><dt>접수번호</dt><dd>' + receipt + "</dd></div>" +
-      "<div><dt>수강 과목</dt><dd>" + s.name + "</dd></div>" +
-      "<div><dt>수강료</dt><dd>" + won(s.price) + "</dd></div>" +
-      "<div><dt>수강기간</dt><dd>" + s.period + "</dd></div>" +
-      "<div><dt>시작 희망일</dt><dd>" + ($("#applyStart").value || "상담 후 결정") + "</dd></div>" +
-      "<div><dt>이름</dt><dd>" + escapeHtml($("#applyName").value.trim()) + "</dd></div>" +
-      "<div><dt>연락처</dt><dd>" + escapeHtml($("#applyPhone").value.trim()) + "</dd></div>" +
-      "<div><dt>이메일</dt><dd>" + escapeHtml($("#applyEmail").value.trim()) + "</dd></div>";
-
-    form.hidden = true;
-    done.hidden = false;
-    done.scrollIntoView({ behavior: "smooth", block: "center" });
+    sendApplication({
+      receipt: receipt,
+      subject: s.name,
+      subjectEn: s.en,
+      price: won(s.price),
+      period: s.period,
+      name: $("#applyName").value.trim(),
+      phone: $("#applyPhone").value.trim(),
+      email: $("#applyEmail").value.trim(),
+      start: $("#applyStart").value,
+      region: $("#applyRegion") ? $("#applyRegion").value.trim() : "",
+      memo: $("#applyMemo").value.trim(),
+      receivedAt: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
+        " " + pad(now.getHours()) + ":" + pad(now.getMinutes())
+    });
   });
 
   function escapeHtml(str) {
