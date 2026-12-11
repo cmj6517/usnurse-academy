@@ -651,7 +651,7 @@
       "수강기간": data.period,
       "신청자 이름": data.name,
       "연락처": data.phone,
-      "이메일": data.email,
+      "email": data.email,
       "희망 시작일": data.start || "상담 후 결정",
       "관심 지역·병원": data.region || "미기재",
       "문의 내용": data.memo || "없음",
