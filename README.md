@@ -1,0 +1,125 @@
+# 메딕글로벌아카데미 · Medic Global Academy
+
+NCLEX-RN과 미국 간호사 면허를 준비하는 **온라인 간호 아카데미 소개 사이트**입니다.
+과목별 강좌(성인간호학·모성·아동·정신간호학·약리학·기본간호학·NCLEX 기출풀이)를 선택하면
+강좌 정보와 전체 강의 목록이 전환되고, 1~2강은 무료 샘플로 열람할 수 있습니다.
+
+- 사이트: <https://usnurse-academy.vercel.app>
+- 저장소: <https://github.com/cmj6517/usnurse-academy>
+
+## 구성
+
+```
+index.html          화면 구조(히어로·소개·강좌·샘플·Q&A·수강신청·푸터)
+assets/styles.css   디자인(딥 네이비 + 에메랄드/틸, 반응형 1280/1440/390)
+assets/app.js       강좌 데이터와 화면 동작(과목 전환, 강의 모달, Q&A, 신청 폼)
+assets/icon.svg     파비콘
+vercel.json         정적 배포 설정(빌드 없음)
+```
+
+빌드 도구가 필요 없는 순수 HTML/CSS/JS입니다. 저장소의 `main` 브랜치에 푸시하면 Vercel이 자동으로 다시 배포합니다.
+
+## 로컬에서 보기
+
+```bash
+cd projects/usnurse-academy
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000
+```
+
+## 브랜드·강사·강의 내용 바꾸기
+
+### 1) 아카데미 이름·로고 문구
+
+`index.html`에서 `메딕글로벌아카데미` / `Medic Global Academy`를 찾아 바꾸면 됩니다.
+위치: `<title>`, `og:title`·`og:site_name`, `<header>`의 `.brand`, 히어로, 푸터, JSON-LD(`EducationalOrganization`).
+
+### 2) 대표 강사 소개
+
+`index.html`의 `<!-- ABOUT -->` 안 `.instructor-card` 블록입니다.
+
+- `.instructor-initial` — 프로필 사진 대신 쓰는 한 글자(예: `김`). 사진을 넣으려면 `assets/`에 이미지를 올리고 `<img>`로 교체하세요.
+- `.instructor-body` — 이름, 학위, 경력 목록.
+- 실제 정보로 바꾼 뒤에는 안내 문구(`※ 위 프로필은 사이트 시안용 예시입니다…`)를 지우고 `.media-badge`의 `프로필 예시` 표시도 제거하세요.
+
+### 3) 과목·강의·수강료
+
+`assets/app.js` 맨 위 `SUBJECTS` 배열에서 수정합니다. 과목 하나가 아래 형태입니다.
+
+```js
+{
+  id: "adult",              // 내부 식별자(영문, 중복 금지)
+  tone: "adult",            // 색상 테마: adult | mother | psych | pharm | fund | nclex
+  name: "성인간호학",
+  en: "Adult Health Nursing",
+  badge: "핵심과목",         // 강좌 카드 상단 배지
+  price: 220000,            // 숫자만 (화면에 220,000원으로 표시)
+  period: "60일",
+  desc: "…",                // 강좌 소개(HTML의 <strong> 사용 가능)
+  focus: ["…", "…"],        // 강좌 카드의 '이 과목에서 잡는 것'
+  points: ["…"],            // 강의 모달 기본 학습 포인트
+  tail: "…",                // 강의 모달 요약 뒤에 붙는 문장
+  lectures: [
+    { t: "강의 제목", time: "32:15", free: true, s: "한 줄 요약", p: ["포인트1", "포인트2"] },
+    { t: "강의 제목", time: "41:20", s: "한 줄 요약" }
+  ]
+}
+```
+
+- `free: true`인 강의에 `무료 샘플` 배지가 붙고, 샘플강의 섹션 카드로도 표시됩니다(과목마다 1~2강 권장).
+- `time`은 `분:초` 또는 `시:분:초`. 과목별 총 러닝타임은 자동 계산됩니다.
+- 과목을 추가하면 상단 메뉴(`index.html`의 `<nav>`)에도 같은 `data-subject` 값을 가진 링크를 추가하세요.
+- `README`의 배지 문구·강의 수는 배열에서 자동으로 계산됩니다.
+
+### 4) 색상
+
+`assets/styles.css` 맨 위 `:root`의 변수와, 아래쪽 `[data-tone="…"]` 여섯 가지 테마에서 관리합니다.
+
+### 5) 강의 영상 연결
+
+현재 강의를 누르면 **요약·학습 포인트·샘플 플레이어(안내 화면)** 가 열립니다. 실제 영상을 붙이려면
+`assets/app.js`의 `openLecture()`에서 플레이어 부분을 영상 임베드로 바꾸면 됩니다.
+
+```js
+// 예: 유튜브(비공개) 영상
+document.querySelector("#playerPoster").outerHTML =
+  '<iframe class="player-frame" src="https://www.youtube.com/embed/영상ID" title="' +
+  l.t + '" allowfullscreen></iframe>';
+```
+
+강의 데이터에 영상 주소를 함께 두려면 각 강의 객체에 `video: "https://…"`를 추가하고,
+`openLecture()`에서 `l.video`가 있을 때만 임베드하도록 분기하면 관리가 쉽습니다.
+(`.player-frame`은 `width:100%; aspectRatio:16/9; border:0` 정도의 스타일을 `styles.css`에 추가하세요.)
+
+## 수강신청 폼
+
+현재 신청 폼은 **정적 사이트 안내용**입니다. 제출하면 접수번호와 신청 내역이 화면에 표시되지만
+서버로 전송되지 않고 실제 접수·결제도 이루어지지 않습니다.
+
+실제 접수를 받으려면 다음 중 하나로 바꾸세요.
+
+1. **폼 서비스 연결** — Tally·Google Forms·Formspree 등으로 폼을 만들고, `index.html`의 `.apply-card` 안 `#applyForm`을 해당 임베드/링크로 교체합니다.
+2. **서버리스 함수** — Vercel Functions(`api/apply.js`)를 추가해 신청 내용을 메일·시트·DB로 보냅니다. 폼의 `submit` 핸들러에서 `fetch("/api/apply", …)`로 전송하도록 바꿉니다.
+
+실제 운영으로 전환할 때는 다음 문구도 함께 정리하세요.
+
+- `index.html`의 `.form-foot` — "이 페이지는 소개용 시안입니다…"
+- `#applyDone`의 `.done-note` — "시안용 화면으로 실제 접수는 이루어지지 않았습니다."
+- FAQ 8번 답변의 시안 안내 문장
+- 푸터의 시안 고지 문장
+
+## 배포
+
+Vercel 프로젝트가 `cmj6517/usnurse-academy` 저장소와 연결되어 있고, `main` 브랜치 푸시가 자동 배포로 이어집니다.
+
+```bash
+git add -A && git commit -m "사이트 수정" && git push
+```
+
+## 확인한 것
+
+- 1280px·1440px 데스크톱, 390px 모바일에서 가로 스크롤 없음
+- 과목 탭 전환 시 강좌 카드·강의 목록 갱신
+- 강의 클릭 시 요약·학습 포인트 모달, ESC/배경 클릭 닫기
+- 수강신청 폼: 과목 선택 시 금액·기간 자동 표시, 필수 항목 검증, 접수 확인 화면
+- Q&A 아코디언, 모바일 햄버거 메뉴
