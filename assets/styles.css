@@ -342,7 +342,16 @@ input,select,textarea{font:inherit;color:inherit}
 
 .course-top{display:grid;grid-template-columns:1.45fr .75fr;border-bottom:1px solid var(--line)}
 .course-main{padding:clamp(22px,3vw,34px)}
-.course-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.course-head{display:flex;gap:18px;align-items:flex-start}
+.course-thumb{
+  flex:0 0 auto;width:80px;height:80px;border-radius:18px;
+  display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,var(--tone-a,#0f766e),var(--tone-b,#14b8a6));
+  box-shadow:0 12px 26px rgba(10,30,45,.18);
+}
+.course-thumb svg{width:38px;height:38px}
+.course-head-text{min-width:0}
+.course-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
   font-size:11.5px;font-weight:700;letter-spacing:.01em;
@@ -705,6 +714,10 @@ input,select,textarea{font:inherit;color:inherit}
   .stat-strip span{font-size:11px}
   .float-chip{font-size:11.5px;padding:7px 11px}
   .section{padding:52px 0}
+  .course-main{padding:20px 18px}
+  .course-thumb{width:64px;height:64px;border-radius:15px}
+  .course-thumb svg{width:30px;height:30px}
+  .course-head{gap:14px}
   .focus-list{grid-template-columns:1fr}
   .lecture-row{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:11px 6px}
   .lecture-arrow{display:none}

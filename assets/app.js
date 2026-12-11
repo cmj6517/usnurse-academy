@@ -247,9 +247,16 @@
     panelEl.innerHTML =
       '<div class="course-top" data-tone="' + s.tone + '">' +
         '<div class="course-main">' +
-          '<div class="course-badges"><span class="pill">' + s.badge + '</span><span class="pill dark">1~2강 무료 샘플</span></div>' +
-          "<h3>" + s.name + "</h3>" +
-          '<p class="course-en">' + s.en + "</p>" +
+          '<div class="course-head">' +
+            '<span class="course-thumb" data-tone="' + s.tone + '" aria-hidden="true">' +
+              '<svg viewBox="0 0 32 32"><path d="M16 27.2S5.6 20.9 5.6 13.6A5.9 5.9 0 0 1 16 9.7a5.9 5.9 0 0 1 10.4 3.9C26.4 20.9 16 27.2 16 27.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 10.6v9.8M11.1 15.5h9.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+            "</span>" +
+            '<div class="course-head-text">' +
+              '<div class="course-badges"><span class="pill">' + s.badge + '</span><span class="pill dark">1~2강 무료 샘플</span></div>' +
+              "<h3>" + s.name + "</h3>" +
+              '<p class="course-en">' + s.en + "</p>" +
+            "</div>" +
+          "</div>" +
           '<p class="course-desc">' + s.desc + "</p>" +
           '<p class="focus-title">이 과목에서 잡는 것</p>' +
           '<ul class="focus-list">' + s.focus.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" +
